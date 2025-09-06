@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: html(~{::title}, ~{::section})">
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+<section th:fragment="content">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card bank-card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Account Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Account Holder</h6>
+                            <p class="fs-5" th:text="${user.fullName}">John Doe</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Account Number</h6>
+                            <!-- Null check for account -->
+                            <div th:if="${account != null}">
+                                <p class="fs-5" th:text="${account.accountNumber}">1234567890</p>
+                            </div>
+                            <div th:if="${account == null}">
+                                <p class="text-warning">No account associated</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <h6>Current Balance</h6>
+                            <!-- Null check for account and balance -->
+                            <div th:if="${account != null and balance != null}">
+                                <p class="fs-3 text-success" th:text="'$' + ${#numbers.formatDecimal(balance, 1, 2)}">$1,000.00</p>
+                            </div>
+                            <div th:if="${account == null or balance == null}">
+                                <p class="text-warning">$0.00</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Account Status</h6>
+                            <!-- Null check for account -->
+                            <div th:if="${account != null}">
+                                <span class="badge bg-success">Active</span>
+                            </div>
+                            <div th:if="${account == null}">
+                                <span class="badge bg-warning">No Account</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bank-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Transactions</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Null check for account and transactions -->
+                    <div th:if="${account != null and transactions != null and !transactions.empty}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Type</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="transaction : ${transactions}">
+                                    <td th:text="${#temporals.format(transaction.timestamp, 'yyyy-MM-dd HH:mm')}">2024-01-15 14:30</td>
+                                    <td th:text="${transaction.description}">Deposit</td>
+                                    <td>
+                                        <span th:if="${transaction.type.name() == 'DEPOSIT'}" class="badge bg-success">Deposit</span>
+                                        <span th:if="${transaction.type.name() == 'WITHDRAWAL'}" class="badge bg-danger">Withdrawal</span>
+                                        <span th:if="${transaction.type.name().startsWith('TRANSFER')}" class="badge bg-info">Transfer</span>
+                                    </td>
+                                    <td class="text-end"
+                                        th:class="${transaction.type.name() == 'DEPOSIT' or transaction.type.name() == 'TRANSFER_IN'} ? 'text-success' : 'text-danger'"
+                                        th:text="${(transaction.type.name() == 'DEPOSIT' or transaction.type.name() == 'TRANSFER_IN') ? '+$' + #numbers.formatDecimal(transaction.amount, 1, 2) : '-$' + #numbers.formatDecimal(transaction.amount, 1, 2)}">
+                                        +$100.00
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Show different messages based on conditions -->
+                    <div th:if="${account == null}" class="text-center text-muted">
+                        <p><i class="fas fa-exclamation-circle me-2"></i>No account found to display transactions</p>
+                    </div>
+                    <div th:if="${account != null and (transactions == null or transactions.empty)}" class="text-center text-muted">
+                        <p><i class="fas fa-info-circle me-2"></i>No transactions found for your account</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bank-card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <!-- Disable buttons if no account -->
+                        <a th:href="@{/banking/deposit}"
+                           th:class="${account != null} ? 'btn btn-success mb-2' : 'btn btn-success mb-2 disabled'"
+                           th:attr="${account == null} ? 'aria-disabled=true' : ''">
+                            <i class="fas fa-arrow-down me-2"></i>Deposit
+                        </a>
+                        <a th:href="@{/banking/withdraw}"
+                           th:class="${account != null} ? 'btn btn-danger mb-2' : 'btn btn-danger mb-2 disabled'"
+                           th:attr="${account == null} ? 'aria-disabled=true' : ''">
+                            <i class="fas fa-arrow-up me-2"></i>Withdraw
+                        </a>
+                        <a th:href="@{/banking/transfer}"
+                           th:class="${account != null} ? 'btn btn-info mb-2' : 'btn btn-info mb-2 disabled'"
+                           th:attr="${account == null} ? 'aria-disabled=true' : ''">
+                            <i class="fas fa-exchange-alt me-2"></i>Transfer
+                        </a>
+                        <a th:href="@{/banking/balance}"
+                           th:class="${account != null} ? 'btn btn-primary mb-2' : 'btn btn-primary mb-2 disabled'"
+                           th:attr="${account == null} ? 'aria-disabled=true' : ''">
+                            <i class="fas fa-dollar-sign me-2"></i>Check Balance
+                        </a>
+                        <a th:href="@{/api/chat/interface}" class="btn btn-warning mb-2">
+                            <i class="fas fa-robot me-2"></i>AI Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bank-card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-university me-2"></i>Account Details</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Email:</strong> <span th:text="${user.email}">user@example.com</span></p>
+                    <p><strong>Phone:</strong> <span th:text="${user.phoneNumber}">+1234567890</span></p>
+                    <p><strong>Address:</strong> <span th:text="${user.address}">123 Main St</span></p>
+                    <p><strong>Member Since:</strong>
+                        <span th:if="${account != null and account.createdAt != null}"
+                              th:text="${#temporals.format(account.createdAt, 'yyyy-MM-dd')}">2024-01-01</span>
+                        <span th:if="${account == null or account.createdAt == null}">N/A</span>
+                    </p>
+
+                    <!-- Show account creation prompt if no account -->
+                    <div th:if="${account == null}" class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>No account found!</strong> Please contact support to create your bank account.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

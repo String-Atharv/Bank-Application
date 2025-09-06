@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: html(~{::title}, ~{::section})">
+<head>
+    <title>Balance</title>
+</head>
+<body>
+<section th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card bank-card text-center">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-dollar-sign text-primary me-2"></i>Account Balance</h4>
+                </div>
+                <div class="card-body">
+                    <div th:if="${balance != null}">
+                        <p class="mb-2">Account Number: <strong th:text="${accountNumber}">1234567890</strong></p>
+                        <h2 class="display-4 text-success mb-4" th:text="'$' + ${#numbers.formatDecimal(balance, 1, 2)}">$1,000.00</h2>
+                        <p class="text-muted">Current available balance</p>
+                    </div>
+                    <div th:if="${balance == null}" class="text-center text-muted">
+                        <p>No account balance information available</p>
+                    </div>
+
+                    <div class="mt-4">
+                        <a th:href="@{/banking/dashboard}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
